@@ -13,42 +13,49 @@ def ssort(L):
         return [L[0]] + ssort(L[1:])
         
 def qsort(a, pivot_fn):
-    ## TO DO
-    pass
+    def qsort(pivot_fn, xs):
+    n = len(xs)
+    if n <= 1:
+        return xs[:]
+    i = pivot_fn(xs)
+    lt, p, gt = _partition(xs, i)
+    left_sorted = qsort(pivot_fn, lt)
+    right_sorted = qsort(pivot_fn, gt)
+    eq_count = len(xs) - len(lt) - len(gt)
+    return left_sorted + [p] * eq_count + right_sorted
+
     
 def time_search(sort_fn, mylist):
-    """
-    Return the number of milliseconds to run this
-    sort function on this list.
-
-    Note 1: `sort_fn` parameter is a function.
-    Note 2: time.time() returns the current time in seconds. 
-    You'll have to multiple by 1000 to get milliseconds.
-
-    Params:
-      sort_fn.....the search function
-      mylist......the list to search
-      key.........the search key 
-
-    Returns:
-      the number of milliseconds it takes to run this
-      search function on this input.
-    """
-    start = time.time()
-    sort_fn(mylist)
-    return (time.time() - start) * 1000
+    import time
+    start = time.perf_counter()
+    _ = search_fn(mylist, key)
+    end = time.perf_counter()
+    return (end - start) * 1000.0
     ###
 
 def compare_sort(sizes=[100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]):
-    """
-    Compare the running time of different sorting algorithms.
+    def compare_sort(sizes, list_gen, repeat=3, seed=42):
+    import random
+    random.seed(seed)
+    rows = []
+    for n in sizes:
+        ssort_times = []
+        q_first_times = []
+        q_rand_times = []
+        py_times = []
+        for _ in range(repeat):
+            arr = list_gen(n)
+            ssort_times.append(time_fn(ssort, arr))
+            q_first_times.append(time_fn(lambda a=arr: qsort(pivot_first, a), arr))
+            q_rand_times.append(time_fn(lambda a=arr: qsort(pivot_random, a), arr))
+            py_times.append(time_fn(sorted, arr))
+        ssort_med = sorted(ssort_times)[repeat // 2]
+        qfirst_med = sorted(q_first_times)[repeat // 2]
+        qrand_med = sorted(q_rand_times)[repeat // 2]
+        py_med = sorted(py_times)[repeat // 2]
+        rows.append([n, ssort_med, qfirst_med, qrand_med, py_med])
+    return rows
 
-    Returns:
-      A list of tuples of the form
-      (n, linear_search_time, binary_search_time)
-      indicating the number of milliseconds it takes
-      for each method to run on each value of n
-    """
     ### TODO - sorting algorithms for comparison
     qsort_fixed_pivot = # 
     qsort_random_pivot = #
@@ -68,7 +75,12 @@ def compare_sort(sizes=[100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 10
     ###
 
 def print_results(results):
-    """ change as needed for comparisons """
+    def print_results(rows, title="Results"):
+    from tabulate import tabulate
+    headers = ["n", "ssort (ms)", "qsort-first (ms)", "qsort-rand (ms)", "timsort (ms)"]
+    print(f"\n{title}")
+    print(tabulate(rows, headers=headers, floatfmt=".3f", tablefmt="github"))
+
     print(tabulate.tabulate(results,
                             headers=['n', 'qsort-fixed-pivot', 'qsort-random-pivot'],
                             floatfmt=".3f",
